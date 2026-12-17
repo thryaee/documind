@@ -141,6 +141,16 @@ def main():
     cited_ids = {c["document_id"] for c in ask_employee["citations"]}
     check("RAG answer cites the permitted document", doc["id"] in cited_ids, cited_ids)
     check("answer states AI provider status honestly", ask_employee["ai_configured"] in (True, False))
+    if ask_employee["ai_configured"]:
+        lowered = ask_employee["answer"].lower()
+        check(
+            "generated answer comes from the live provider",
+            "not configured" not in lowered
+            and "provider failed" not in lowered
+            and "provider error" not in lowered
+            and len(ask_employee["answer"]) > 40,
+            ask_employee["answer"][:120],
+        )
 
     admin_b = register(
         {
@@ -199,6 +209,7 @@ def main():
     stats = client.get("/documents/stats", headers=hdr(admin_a["token"])).json()
     check("dashboard stats endpoint returns counters", stats["total_documents"] >= 1, stats)
 
+    print("\nSample generated answer (employee question):\n" + ask_employee["answer"][:600])
     print("\nE2E SMOKE RESULT: ALL CHECKS PASSED")
 
 
