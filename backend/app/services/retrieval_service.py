@@ -32,8 +32,9 @@ def _postgres_search(
     sql = text(
         f"SELECT {_FIELDS} FROM document_chunks c "
         "JOIN documents d ON d.id = c.document_id "
-        "WHERE c.organization_id = :org_id AND d.status = :status "
-        "AND c.document_id = ANY(:doc_ids) AND c.embedding IS NOT NULL "
+        "WHERE c.organization_id = CAST(:org_id AS uuid) AND d.status = :status "
+        "AND c.document_id = ANY(CAST(:doc_ids AS uuid[])) "
+        "AND c.embedding IS NOT NULL "
         "ORDER BY c.embedding <=> CAST(:qvec AS vector) ASC LIMIT :k"
     )
     vec_str = "[" + ",".join(repr(float(v)) for v in query_embedding) + "]"

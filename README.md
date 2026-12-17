@@ -140,8 +140,10 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Services: PostgreSQL 16 + pgvector on 5432, backend on http://localhost:8000 (migrations run
-automatically at container start), frontend on http://localhost:8080 (nginx proxies `/api`).
+Services: PostgreSQL 16 + pgvector exposed on host port 5433 (5432 is kept free for
+any locally installed PostgreSQL service; containers talk internally on 5432), backend on
+http://localhost:8000 (migrations run automatically at container start), frontend on
+http://localhost:8080 (nginx proxies `/api`).
 
 ## API overview
 

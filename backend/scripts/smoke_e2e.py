@@ -43,6 +43,12 @@ def hdr(token):
     return {"Authorization": f"Bearer {token}"}
 
 
+def ask(token, question):
+    response = client.post("/chat/ask", headers=hdr(token), json={"question": question})
+    assert response.status_code == 200, f"ask failed: {response.status_code} {response.text[:300]}"
+    return response.json()
+
+
 def make_pdf(text):
     doc = fitz.open()
     page = doc.new_page()
@@ -128,11 +134,10 @@ def main():
     )
     check("employee upload forbidden", upload_blocked.status_code == 403)
 
-    ask_employee = client.post(
-        "/chat/ask",
-        headers=hdr(employee["token"]),
-        json={"question": "How many days of paid vacation do employees get per year?"},
-    ).json()
+    ask_employee = ask(
+        employee["token"],
+        "How many days of paid vacation do employees get per year?",
+    )
     cited_ids = {c["document_id"] for c in ask_employee["citations"]}
     check("RAG answer cites the permitted document", doc["id"] in cited_ids, cited_ids)
     check("answer states AI provider status honestly", ask_employee["ai_configured"] in (True, False))
@@ -155,11 +160,7 @@ def main():
     foreign = client.get(f"/documents/{doc['id']}", headers=hdr(admin_b["token"]))
     check("cross-tenant document read is 404", foreign.status_code == 404)
 
-    ask_b = client.post(
-        "/chat/ask",
-        headers=hdr(admin_b["token"]),
-        json={"question": f"What is the {MARKER}?"},
-    ).json()
+    ask_b = ask(admin_b["token"], f"What is the {MARKER}?")
     leaked = any(c["document_id"] == doc["id"] for c in ask_b["citations"])
     check("cross-tenant retrieval returns no org-A citations", not leaked)
 
@@ -171,22 +172,14 @@ def main():
             "organization_name": uniq("SmokeOrgC"),
         }
     )
-    ask_c = client.post(
-        "/chat/ask",
-        headers=hdr(org_c_admin["token"]),
-        json={"question": f"What is the {MARKER}?"},
-    ).json()
+    ask_c = ask(org_c_admin["token"], f"What is the {MARKER}?")
     check("empty tenant gets citations-free response", ask_c["citations"] == [])
     check(
         "answer for empty tenant is the explicit no-context message",
         "couldn't find sufficient information" in ask_c["answer"],
         ask_c["answer"][:80],
     )
-    own = client.post(
-        "/chat/ask",
-        headers=hdr(admin_b["token"]),
-        json={"question": f"What is the {MARKER}?"},
-    ).json()
+    own = ask(admin_b["token"], f"What is the {MARKER}?")
     own_ids = {c["document_id"] for c in own["citations"]}
     check("owning tenant still retrieves its own document", doc_b["id"] in own_ids)
 
