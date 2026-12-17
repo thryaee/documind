@@ -211,7 +211,14 @@ machine the full suite currently reports **25 passed**. Coverage highlights:
 
 ## Screenshots
 
-_TODO: add screenshots of Dashboard, Documents, Chat with citations, Team and Audit pages._
+Captured from the running app (see `docs/screenshots/README.md` for filenames):
+
+![Dashboard](docs/screenshots/dashboard.png)
+![Documents](docs/screenshots/documents.png)
+![Chat with citations](docs/screenshots/chat-citations.png)
+![Permission editor](docs/screenshots/permissions.png)
+![Team management](docs/screenshots/team.png)
+![Audit logs](docs/screenshots/audit-logs.png)
 
 ## Implemented security controls (and honest limitations)
 
